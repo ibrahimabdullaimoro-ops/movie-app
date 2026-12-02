@@ -11,9 +11,15 @@ export default function Home({ searchQuery, onSearch, onMovieClick }) {
     setLoading(true)
     setError(null)
     try {
-      let url = 'https://api.themoviedb.org/3/discover/movie?api_key=984fbf332bc94b9f45c83413b28478c3&language=en-US&sort_by=popularity.desc&page=1'
+      const apiKey = import.meta.env.VITE_TMDB_API_KEY
+      if (!apiKey) {
+        setError('TMDB API key not found. Please add VITE_TMDB_API_KEY to your .env file.')
+        return
+      }
+
+      let url = `https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}`
       if (searchQuery) {
-        url = `https://api.themoviedb.org/3/search/movie?api_key=984fbf332bc94b9f45c83413b28478c3&query=${searchQuery}`
+        url = `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${searchQuery}`
       }
 
       const res = await fetch(url)
@@ -44,7 +50,7 @@ export default function Home({ searchQuery, onSearch, onMovieClick }) {
       <SearchBar onSearch={onSearch} />
 
       <h2 className="text-2xl font-bold text-gray-400 mb-4 mt-8">
-        {searchQuery ? `🔍 Search Results` : `🔥 Popular Movies`}
+        {searchQuery ? `🔍 Search Results` : `🔥 Trending This Week`}
       </h2>
 
       {movies.length === 0 ? (
@@ -52,7 +58,7 @@ export default function Home({ searchQuery, onSearch, onMovieClick }) {
           <p>No movies found. Try a different search!</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
           {movies.map((movie) => (
             <MovieCard
               key={movie.id}

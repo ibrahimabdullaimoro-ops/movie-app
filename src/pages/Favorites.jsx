@@ -9,22 +9,24 @@ export default function Favorites() {
     const loadFavorites = async () => {
       setLoading(true)
       const savedIds = JSON.parse(localStorage.getItem('moviehub-favorites')) || []
+      const apiKey = import.meta.env.VITE_TMDB_API_KEY
       const movies = []
-      
+
       for (const id of savedIds) {
+        if (!apiKey) break
         try {
-          const res = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=984fbf332bc94b9f45c83413b28478c3`)
+          const res = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${apiKey}`)
           const data = await res.json()
           movies.push(data)
         } catch (err) {
           console.error(err)
         }
       }
-      
+
       setFavoriteMovies(movies)
       setLoading(false)
     }
-    
+
     loadFavorites()
   }, [])
 
@@ -36,6 +38,15 @@ export default function Favorites() {
   }
 
   if (loading) return <div className="text-center py-20 text-xl">Loading your favorites...</div>
+
+  if (!import.meta.env.VITE_TMDB_API_KEY) {
+    return (
+      <div className="text-center py-20 text-red-400">
+        <h2>⚠️ API Key Missing</h2>
+        <p>Add VITE_TMDB_API_KEY to your .env file</p>
+      </div>
+    )
+  }
 
   if (favoriteMovies.length === 0) {
     return (
@@ -53,7 +64,7 @@ export default function Favorites() {
         {favoriteMovies.map((movie) => (
           <div key={movie.id} className="relative flex flex-col">
             <MovieCard movie={movie} onClick={() => {}} />
-            <button 
+            <button
               onClick={() => removeFromFavorites(movie.id)}
               className="absolute top-2 right-2 bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-red-700 shadow-lg z-10"
             >
